@@ -1,0 +1,8 @@
+# General Tips — Restaurant (clickable prototype)
+
+Mobile prototype of the Choice "Leave a tip" page for a restaurant. Fake data, no payment.
+Design: Figma 0_Menu-Public, frame 25669:22082.
+
+    npm install
+    npm run dev      # local, also on the phone in the same Wi-Fi
+    npm run build    # static site in dist/
