@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MenuScreen } from './MenuScreen';
-import { TipForm, type TipFormState } from './TipForm';
+import { TipForm, getAmount, type TipFormState } from './TipForm';
 import { ThankYou } from './ThankYou';
 import { PRESETS } from './data';
 
@@ -12,12 +12,12 @@ const readScreen = (): Screen => {
 };
 
 const getInitialForm = (): TipFormState => ({
-	amount: PRESETS[0],
+	preset: PRESETS[0],
 	isCustom: false,
-	customAmount: null,
-	comment: '',
-	chip: null,
-	isWriting: false,
+	customText: '',
+	commentMode: 'pick',
+	chips: [],
+	text: '',
 	gif: null,
 	gifPage: 0,
 });
@@ -51,7 +51,7 @@ export const App = () => {
 		<div className="app">
 			{screen === 'menu' && <MenuScreen onLeaveTip={openTip} />}
 			{screen === 'tip' && <TipForm form={form} onChange={setForm} onBack={openMenu} onPay={pay} />}
-			{screen === 'thanks' && <ThankYou amount={form.amount} onBackToMenu={openMenu} />}
+			{screen === 'thanks' && <ThankYou amount={getAmount(form) ?? form.preset} onBackToMenu={openMenu} />}
 		</div>
 	);
 };
