@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { MenuScreen } from './MenuScreen';
 import { TipForm, getAmount, type TipFormState } from './TipForm';
 import { ThankYou } from './ThankYou';
+import { AnimationLab } from './AnimationLab';
+import { readConcept } from './successAnimation';
 import { PRESETS } from './data';
 
-type Screen = 'menu' | 'tip' | 'thanks';
+type Screen = 'menu' | 'tip' | 'thanks' | 'anim';
 
 const readScreen = (): Screen => {
 	const hash = window.location.hash.replace('#', '');
-	return hash === 'tip' || hash === 'thanks' ? hash : 'menu';
+	return hash === 'tip' || hash === 'thanks' || hash === 'anim' ? hash : 'menu';
 };
 
 const getInitialForm = (): TipFormState => ({
@@ -51,7 +53,8 @@ export const App = () => {
 		<div className="app">
 			{screen === 'menu' && <MenuScreen onLeaveTip={openTip} />}
 			{screen === 'tip' && <TipForm form={form} onChange={setForm} onBack={openMenu} onPay={pay} />}
-			{screen === 'thanks' && <ThankYou amount={getAmount(form) ?? form.preset} onBackToMenu={openMenu} />}
+			{screen === 'thanks' && <ThankYou amount={getAmount(form) ?? form.preset} concept={readConcept()} onBackToMenu={openMenu} />}
+			{screen === 'anim' && <AnimationLab onOpenMenu={openMenu} />}
 		</div>
 	);
 };

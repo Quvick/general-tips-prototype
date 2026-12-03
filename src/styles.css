@@ -901,13 +901,25 @@ p {
 /* ---------- Thank you ---------- */
 
 .thanks {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 24px;
 	padding: 0 24px calc(24px + env(safe-area-inset-bottom));
 }
 
+/* Green glow at the top, from Figma frame 25780:22930. */
+.thanks::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	height: 360px;
+	background: linear-gradient(to bottom, rgba(39, 174, 96, 0.14), rgba(39, 174, 96, 0));
+	pointer-events: none;
+}
+
 .thanks-message {
+	position: relative;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
@@ -917,17 +929,15 @@ p {
 	padding-top: 48px;
 }
 
-.thanks-logo {
-	width: 160px;
-	height: 160px;
-	object-fit: cover;
+.thanks-title {
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--d200);
 }
 
-.thanks-title {
-	font-size: 24px;
-	font-weight: 700;
-	line-height: 1.35;
-	color: var(--d200);
+.thanks-receipt {
+	width: 100%;
 }
 
 .thanks-sub {
@@ -1027,4 +1037,469 @@ p {
 	font-weight: 600;
 	line-height: 16px;
 	color: #fff;
+}
+
+/* ---------- Success hero and its animation concepts ---------- */
+
+.sx.screen {
+	animation: none;
+}
+
+.sx-hero {
+	position: relative;
+	width: 320px;
+	height: 248px;
+	flex: none;
+}
+
+.halo {
+	position: absolute;
+}
+
+.halo--320 {
+	left: 0;
+	top: -36px;
+}
+
+.halo--248 {
+	left: 36px;
+	top: 0;
+}
+
+.halo--184 {
+	left: 68px;
+	top: 32px;
+}
+
+/* A ring that runs out past the halo once. Only Waves shows it. */
+.halo-pulse {
+	display: none;
+	position: absolute;
+	left: 68px;
+	top: 32px;
+	width: 184px;
+	height: 184px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 2px rgba(39, 174, 96, 0.35);
+	opacity: 0;
+}
+
+.logo-card {
+	position: absolute;
+	left: 92px;
+	top: 56px;
+	width: 136px;
+	height: 136px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border-radius: 36px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+}
+
+.logo-card > img {
+	width: 112px;
+	height: 112px;
+	object-fit: cover;
+}
+
+.check-badge {
+	position: absolute;
+	left: 208px;
+	top: 172px;
+	width: 44px;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--green);
+	border: 4px solid #fff;
+	border-radius: 22px;
+}
+
+/* Each piece sits at its Figma spot. --fx and --fy say where it flies in from. */
+.confetti {
+	position: absolute;
+	inset: 0;
+}
+
+.cf,
+.cf-x,
+.cf-y {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+
+.cf {
+	left: var(--x);
+	top: var(--y);
+}
+
+.cf-piece {
+	position: absolute;
+	left: -3px;
+	top: -6px;
+	width: 6px;
+	height: 12px;
+	border-radius: 2px;
+	background: var(--c);
+	transform: rotate(var(--r));
+}
+
+/* X and Y run on separate layers with separate easings, so a piece can fly an arc. */
+.cf-x {
+	animation: cf-x var(--cf-dur) var(--cf-ease-x) var(--d) both;
+}
+
+.cf-y {
+	animation: cf-y var(--cf-dur) var(--cf-ease-y) var(--d) both;
+}
+
+.cf-piece {
+	animation: cf-turn var(--cf-dur) ease-out var(--d) both;
+}
+
+.cf--temp .cf-piece {
+	animation-name: cf-turn-out;
+}
+
+@keyframes cf-x {
+	from {
+		transform: translateX(var(--fx));
+	}
+}
+
+@keyframes cf-y {
+	from {
+		transform: translateY(var(--fy));
+	}
+}
+
+@keyframes cf-turn {
+	from {
+		transform: rotate(var(--r0)) scale(0.4);
+		opacity: 0;
+	}
+	12% {
+		opacity: 1;
+	}
+}
+
+@keyframes cf-turn-out {
+	from {
+		transform: rotate(var(--r0)) scale(0.4);
+		opacity: 0;
+	}
+	12% {
+		opacity: 1;
+	}
+	65% {
+		opacity: 1;
+	}
+	to {
+		transform: rotate(var(--r));
+		opacity: 0;
+	}
+}
+
+@keyframes sx-scale-in {
+	from {
+		transform: scale(var(--from-scale, 0.4));
+		opacity: 0;
+	}
+}
+
+@keyframes sx-pop {
+	0% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	55% {
+		transform: scale(1.1);
+		opacity: 1;
+	}
+	78% {
+		transform: scale(0.96);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes sx-up {
+	from {
+		transform: translateY(var(--from-y, 16px));
+		opacity: 0;
+	}
+}
+
+@keyframes sx-pulse {
+	from {
+		transform: scale(0.6);
+		opacity: 0.9;
+	}
+	to {
+		transform: scale(2);
+		opacity: 0;
+	}
+}
+
+/* Reveals the check from left to right, as if a pen draws it. */
+@keyframes sx-wipe {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+/* Text, receipt and button: one after another from --text-at. */
+.sx-rise {
+	animation: sx-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--text-at) + var(--i) * 70ms) both;
+	--from-y: 10px;
+}
+
+.sx::before {
+	animation: fade 0.6s ease-out both;
+}
+
+/* 1. Waves: halos spread from the logo, confetti bursts out of it. */
+.sx--waves {
+	--text-at: 0.55s;
+	--cf-dur: 0.9s;
+	--cf-ease-x: cubic-bezier(0.15, 0.85, 0.3, 1.1);
+	--cf-ease-y: cubic-bezier(0.15, 0.85, 0.3, 1.1);
+}
+
+.sx--waves .halo {
+	animation: sx-scale-in 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	--from-scale: 0.3;
+}
+
+.sx--waves .halo--184 {
+	animation-delay: 0.05s;
+}
+
+.sx--waves .halo--248 {
+	animation-delay: 0.15s;
+}
+
+.sx--waves .halo--320 {
+	animation-delay: 0.25s;
+}
+
+.sx--waves .halo-pulse {
+	display: block;
+	animation: sx-pulse 1s ease-out 0.2s both;
+}
+
+.sx--waves .logo-card {
+	animation: sx-scale-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+	--from-scale: 0.8;
+}
+
+.sx--waves .check-badge {
+	animation: sx-pop 0.45s ease-out 0.5s both;
+}
+
+/* 2. Check draws: the logo rises, the check draws, confetti falls from above. */
+.sx--draw {
+	--text-at: 0.75s;
+	--cf-dur: 1.2s;
+	--cf-ease-x: cubic-bezier(0.45, 0, 0.55, 1);
+	--cf-ease-y: cubic-bezier(0.3, 0.6, 0.45, 1);
+}
+
+.sx--draw .halo {
+	animation: sx-scale-in 0.7s ease-out 0.1s both;
+	--from-scale: 0.9;
+}
+
+.sx--draw .logo-card {
+	animation: sx-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sx--draw .check-badge {
+	animation: sx-pop 0.4s ease-out 0.35s both;
+}
+
+.sx--draw .check-badge > img {
+	animation: sx-wipe 0.45s cubic-bezier(0.6, 0, 0.3, 1) 0.6s both;
+}
+
+/* 3. Pop & cannons: the logo springs in, confetti shoots from both sides in an arc. */
+.sx--pop {
+	--text-at: 0.5s;
+	--cf-dur: 1s;
+	--cf-ease-x: cubic-bezier(0.1, 0.6, 0.3, 1);
+	--cf-ease-y: cubic-bezier(0.2, 1.5, 0.45, 1);
+}
+
+.sx--pop .halo {
+	animation: sx-scale-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	--from-scale: 0.6;
+}
+
+.sx--pop .halo--184 {
+	animation-delay: 0.15s;
+}
+
+.sx--pop .halo--248 {
+	animation-delay: 0.2s;
+}
+
+.sx--pop .halo--320 {
+	animation-delay: 0.25s;
+}
+
+.sx--pop .logo-card {
+	animation: sx-pop 0.6s ease-out 0.05s both;
+}
+
+.sx--pop .check-badge {
+	animation: sx-pop 0.45s ease-out 0.4s both;
+}
+
+/* 4. Calm: a soft fade and a small rise, nothing flies. */
+.sx--calm {
+	--text-at: 0.25s;
+	--cf-dur: 0.6s;
+	--cf-ease-x: ease-out;
+	--cf-ease-y: ease-out;
+}
+
+.sx--calm .halo {
+	animation: fade 0.6s ease-out both;
+}
+
+.sx--calm .logo-card {
+	animation: sx-up 0.5s ease-out both;
+	--from-y: 8px;
+}
+
+.sx--calm .check-badge {
+	animation: sx-scale-in 0.4s ease-out 0.3s both;
+	--from-scale: 0.85;
+}
+
+.sx--calm .cf-piece {
+	animation-name: fade;
+}
+
+/* Reduced motion: no movement, the whole screen fades in. */
+@media (prefers-reduced-motion: reduce) {
+	.sx *,
+	.sx::before {
+		animation: none !important;
+	}
+
+	.sx .cf--temp,
+	.sx .halo-pulse {
+		display: none;
+	}
+
+	.sx {
+		animation: fade 0.3s ease-out both !important;
+	}
+}
+
+/* The lab's "Reduced motion" switch: the same rules as above. */
+.sx--reduced *,
+.sx--reduced::before {
+	animation: none !important;
+}
+
+.sx--reduced .cf--temp,
+.sx--reduced .halo-pulse {
+	display: none;
+}
+
+.sx.sx--reduced {
+	animation: fade 0.3s ease-out both;
+}
+
+/* ---------- Animation lab ---------- */
+
+.lab {
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
+
+.lab .thanks {
+	flex: 1;
+	min-height: 0;
+}
+
+.lab .thanks-message {
+	padding-top: 24px;
+}
+
+.lab-panel {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+	background: var(--bg);
+	border-bottom: 1px solid var(--line);
+}
+
+.lab-chips {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+}
+
+.lab-chip {
+	padding: 8px 4px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: var(--shadow-btn);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	color: var(--d200);
+}
+
+.lab-chip--active {
+	color: var(--choice);
+	box-shadow: inset 0 0 0 1.5px var(--choice);
+}
+
+.lab-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.lab-note {
+	flex: 1;
+	font-size: 11px;
+	line-height: 1.35;
+	color: var(--grey);
+}
+
+.lab-replay {
+	flex: none;
+	padding: 8px 14px;
+	border-radius: 8px;
+	background: var(--d200);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 16px;
+	color: #fff;
+}
+
+.lab-toggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--grey);
 }
