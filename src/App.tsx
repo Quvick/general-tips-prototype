@@ -12,7 +12,8 @@ const readScreen = (): Screen => {
 };
 
 const getInitialForm = (): TipFormState => ({
-	preset: PRESETS[0],
+	// €6, the middle preset.
+	preset: PRESETS[2],
 	isCustom: false,
 	customAmount: null,
 	text: '',
