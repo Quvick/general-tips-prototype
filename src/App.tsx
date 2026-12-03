@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MenuScreen } from './MenuScreen';
 import { TipForm, getAmount, type TipFormState } from './TipForm';
-import { AnimationLab } from './AnimationLab';
+import { ThankYou } from './ThankYou';
 import { PRESETS } from './data';
 
 type Screen = 'menu' | 'tip' | 'thanks';
@@ -49,7 +49,7 @@ export const App = () => {
 		<div className="app">
 			{screen === 'menu' && <MenuScreen onLeaveTip={openTip} />}
 			{screen === 'tip' && <TipForm form={form} onChange={setForm} onBack={openMenu} onPay={pay} />}
-			{screen === 'thanks' && <AnimationLab amount={getAmount(form) ?? form.preset} onOpenMenu={openMenu} />}
+			{screen === 'thanks' && <ThankYou amount={getAmount(form) ?? form.preset} onBackToMenu={openMenu} />}
 		</div>
 	);
 };

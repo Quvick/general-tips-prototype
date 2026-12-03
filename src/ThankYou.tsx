@@ -1,13 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { IMG, formatEuro } from './data';
 import { downloadReceipt, newPaymentId } from './receipt';
-import { getConfetti, getFireworks, type ConceptId, type ConfettiPiece, type CssVars, type Firework, type Spark } from './successAnimation';
+import { getConfetti, getFireworks, type ConfettiPiece, type CssVars, type Firework, type Spark } from './successAnimation';
 
 type Props = {
 	amount: number;
-	concept: ConceptId;
-	/** Plays the reduced-motion version even when the phone does not ask for it. */
-	isReducedMotion?: boolean;
 	onBackToMenu: () => void;
 };
 
@@ -19,7 +16,7 @@ const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim(
 const rise = (i: number): CssVars => ({ '--i': i });
 
 const renderPiece = (piece: ConfettiPiece) => (
-	<div key={piece.key} className={piece.isTemp ? 'cf cf--temp' : 'cf'} style={piece.style}>
+	<div key={piece.key} className="cf" style={piece.style}>
 		<div className="cf-x">
 			<div className="cf-y">
 				<div className="cf-piece" />
@@ -41,7 +38,7 @@ const renderFirework = (firework: Firework) => (
 	</div>
 );
 
-export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMenu }: Props) => {
+export const ThankYou = ({ amount, onBackToMenu }: Props) => {
 	const [receipt, setReceipt] = useState<Receipt>('email');
 	const [email, setEmail] = useState('');
 	const [paymentId] = useState(newPaymentId);
@@ -55,15 +52,15 @@ export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMen
 	};
 
 	return (
-		<div className={`screen thanks sx sx--${concept}${isReducedMotion ? ' sx--reduced' : ''}`}>
+		<div className="screen thanks sx">
 			<div className="thanks-message">
 				<div className="sx-hero" aria-hidden="true">
 					<div className="halo-pulse" />
 					<img className="halo halo--320" src={`${IMG}/halo-320.svg`} width={320} height={320} alt="" />
 					<img className="halo halo--248" src={`${IMG}/halo-248.svg`} width={248} height={248} alt="" />
 					<img className="halo halo--184" src={`${IMG}/halo-184.svg`} width={184} height={184} alt="" />
-					<div className="fireworks">{getFireworks(concept).map(renderFirework)}</div>
-					<div className="confetti">{getConfetti(concept).map(renderPiece)}</div>
+					<div className="fireworks">{getFireworks().map(renderFirework)}</div>
+					<div className="confetti">{getConfetti().map(renderPiece)}</div>
 					<div className="logo-card">
 						<div className="logo-flip">
 							<div className="logo-face logo-face--done">
@@ -97,8 +94,9 @@ export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMen
 								value={email}
 								onChange={handleEmail}
 							/>
-							<button type="submit" className="email-send" disabled={!isEmail(email)} aria-label="Send receipt">
+							<button type="submit" className="email-send" disabled={!isEmail(email)}>
 								<img src={`${IMG}/icons/${isEmail(email) ? 'send-mail' : 'send-mail-off'}.svg`} width={24} height={24} alt="" />
+								<span className="email-send-label">Send</span>
 							</button>
 						</form>
 					)}

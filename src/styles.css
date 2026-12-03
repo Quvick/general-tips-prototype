@@ -973,6 +973,24 @@ p {
 	box-shadow: none;
 }
 
+/* The label opens when the email is valid. max-width animates, so the button widens smoothly. */
+.email-send-label {
+	max-width: 48px;
+	margin-left: 6px;
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	color: var(--d100);
+	transition: max-width 0.25s ease-out, margin-left 0.25s ease-out, opacity 0.2s ease-out;
+}
+
+.email-send:disabled .email-send-label {
+	max-width: 0;
+	margin-left: 0;
+	opacity: 0;
+}
+
 .receipt-note {
 	width: 100%;
 	display: flex;
@@ -1015,17 +1033,17 @@ p {
 
 /*
  * Timeline: a green card with the check pops in (0–0.45 s), the text rises (from 0.35 s),
- * the card flips to the logo (0.8–1.35 s). As the logo shows, halo waves spread and
- * confetti bursts from it (from 1.1 s). From about 1.8 s each piece goes straight on from its
- * flight to a slow fall, then a faster one. All confetti is gone by about 3.7 s.
- * The Salutes variants swap the first confetti burst for five salutes and send the
- * confetti right after them (see successAnimation.ts).
+ * the card flips to the logo (0.8–1.35 s). As the logo shows, halo waves spread and five
+ * salutes pop around it (from 1.1 s). Confetti flies from them in a wide fan and falls away
+ * with no pause. All confetti is gone by about 4.1 s.
  */
 .sx {
 	--text-at: 0.35s;
 	--burst-at: 1.1s;
-	--cf-dur: 0.9s;
+	--cf-dur: 1s;
 	--cf-ease: cubic-bezier(0.15, 0.85, 0.3, 1.1);
+	/* The pieces keep some speed at the end of the flight and the fall starts at once, so they do not hang. */
+	--cf-ease-y: cubic-bezier(0.2, 0.75, 0.5, 0.88);
 }
 
 .sx.screen {
@@ -1169,11 +1187,11 @@ p {
 .cf {
 	left: var(--x);
 	top: var(--y);
-	/* The fall overlaps the last quarter of the flight, where the piece barely moves. The ease-in starts it slow. */
-	animation: cf-fall var(--fall-dur, 1.6s) cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * var(--fall-at, 0.75) + var(--d2) * var(--d2-k, 1)) both;
+	/* The fall starts halfway through the flight. */
+	animation: cf-fall 1.6s cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * 0.5 + var(--d2)) both;
 }
 
-/* The default piece is the 6×12 strip from Figma. Salutes extra pieces set their own shape. */
+/* The default piece is the 6×12 strip from Figma. Salutes pieces set their own shape. */
 .cf-piece {
 	position: absolute;
 	left: calc(var(--w, 6px) / -2);
@@ -1192,11 +1210,7 @@ p {
 }
 
 .cf-y {
-	animation: cf-y var(--cf-dur) var(--cf-ease-y, var(--cf-ease)) calc(var(--burst-at) + var(--d)) both;
-}
-
-.cf--temp .cf-piece {
-	animation-name: cf-turn-out;
+	animation: cf-y var(--cf-dur) var(--cf-ease-y) calc(var(--burst-at) + var(--d)) both;
 }
 
 @keyframes cf-x {
@@ -1218,23 +1232,6 @@ p {
 	}
 	12% {
 		opacity: 1;
-	}
-}
-
-@keyframes cf-turn-out {
-	from {
-		transform: rotate(var(--r0)) scale(0.4);
-		opacity: 0;
-	}
-	12% {
-		opacity: 1;
-	}
-	65% {
-		opacity: 1;
-	}
-	to {
-		transform: rotate(var(--r));
-		opacity: 0;
 	}
 }
 
@@ -1297,21 +1294,6 @@ p {
 		transform: scale(2);
 		opacity: 0;
 	}
-}
-
-/* Salutes A: a wide fan. The pieces keep some speed at the end of the flight and the fall starts at once, so they do not hang. */
-.sx--salutesA {
-	--cf-dur: 1s;
-	--cf-ease-y: cubic-bezier(0.2, 0.75, 0.5, 0.88);
-	--fall-at: 0.5;
-	--d2-k: 0.2;
-}
-
-/* Salutes B: the pieces shoot past their spot, hang there and fall slowly. */
-.sx--salutesB {
-	--cf-dur: 1.3s;
-	--cf-ease-y: cubic-bezier(0.2, 1.45, 0.4, 1);
-	--fall-dur: 2.4s;
 }
 
 /* Fireworks: each spark is a streak (or a dot) that flies out along its own angle and fades. */
@@ -1416,102 +1398,4 @@ p {
 	.sx {
 		animation: fade 0.3s ease-out both !important;
 	}
-}
-
-/* The panel's "Reduce motion" switch: the same rules as above. */
-.sx--reduced * {
-	animation: none !important;
-}
-
-.sx--reduced .confetti,
-.sx--reduced .fireworks,
-.sx--reduced .halo-pulse {
-	display: none;
-}
-
-.sx.sx--reduced {
-	animation: fade 0.3s ease-out both;
-}
-
-/* ---------- Animation panel (temporary tool) ---------- */
-
-.lab {
-	min-height: 100dvh;
-	display: flex;
-	flex-direction: column;
-}
-
-.lab .thanks {
-	flex: 1;
-	min-height: 0;
-}
-
-.lab .thanks-message {
-	padding-top: 16px;
-}
-
-.lab-panel {
-	position: relative;
-	z-index: 1;
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-	background: var(--bg);
-	border-bottom: 1px solid var(--line);
-}
-
-.lab-chips {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr) auto;
-	gap: 4px;
-}
-
-.lab-chip,
-.lab-replay {
-	padding: 7px 4px;
-	border-radius: 8px;
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 16px;
-	white-space: nowrap;
-}
-
-.lab-chip {
-	background: #fff;
-	box-shadow: var(--shadow-btn);
-	color: var(--d200);
-}
-
-.lab-chip--active {
-	color: var(--choice);
-	box-shadow: inset 0 0 0 1.5px var(--choice);
-}
-
-.lab-replay {
-	padding: 7px 10px;
-	background: var(--d200);
-	color: #fff;
-}
-
-.lab-row {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.lab-note {
-	flex: 1;
-	font-size: 11px;
-	line-height: 1.35;
-	color: var(--grey);
-}
-
-.lab-toggle {
-	flex: none;
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	font-size: 11px;
-	color: var(--grey);
 }
