@@ -11,8 +11,13 @@ export const COMMENT_CHIPS = ['Thank you! ❤️', 'Delicious food 😋', 'Great
 
 export const EMOJIS = ['❤️', '😊', '😋', '👏', '✨', '👋', '🙏', '🔥', '😍', '🥰', '👍', '🎉', '🍔', '🍻', '💯', '🤩'];
 
-/** Static Giphy frames from the Figma file. Page 1 matches the main frame. */
+/**
+ * Frames from the Figma file. Each one has its Giphy animation next to it as MP4,
+ * from Alex's gallery. Page 1 matches the main frame.
+ */
 export const GIFS = Array.from({ length: 12 }, (_, i) => `${IMG}/gif/${i + 1}.jpg`);
+
+export const gifVideo = (poster: string) => poster.replace(/\.jpg$/, '.mp4');
 
 export const GIFS_PER_PAGE = 6;
 

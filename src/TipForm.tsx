@@ -1,5 +1,5 @@
-import { useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent } from 'react';
-import { COMMENT_CHIPS, CUSTOM_MAX, CUSTOM_MIN, DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, parseCustom } from './data';
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent } from 'react';
+import { COMMENT_CHIPS, CUSTOM_MAX, CUSTOM_MIN, DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, gifVideo, parseCustom } from './data';
 import { revealAboveKeyboard, useKeyboardInset } from './keyboard';
 
 export type TipFormState = {
@@ -61,10 +61,22 @@ const Emoji = ({ emoji, onPick }: EmojiProps) => {
 type GifProps = { src: string; isActive: boolean; isDimmed: boolean; onSelect: (src: string) => void };
 
 const Gif = ({ src, isActive, isDimmed, onSelect }: GifProps) => {
+	const videoRef = useRef<HTMLVideoElement>(null);
 	const handleClick = () => onSelect(src);
+
+	// A dimmed GIF stops on its current frame. iOS autoplays only muted video, so mute it in the DOM too.
+	useEffect(() => {
+		const video = videoRef.current;
+		if (!video) return;
+		video.muted = true;
+		video.defaultMuted = true;
+		if (isDimmed) video.pause();
+		else video.play().catch(() => undefined);
+	}, [isDimmed]);
+
 	return (
 		<button type="button" className={`gif${isDimmed ? ' gif--dimmed' : ''}`} onClick={handleClick} aria-pressed={isActive}>
-			<img src={src} alt="" />
+			<video ref={videoRef} src={gifVideo(src)} poster={src} autoPlay muted loop playsInline preload="auto" disablePictureInPicture />
 			<span className={`gif-badge${isActive ? ' gif-badge--shown' : ''}`}>
 				<img src={`${IMG}/icons/done.svg`} width={24} height={24} alt="" />
 			</span>
