@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { MenuScreen } from './MenuScreen';
 import { TipForm, getAmount, type TipFormState } from './TipForm';
-import { ThankYou } from './ThankYou';
 import { AnimationLab } from './AnimationLab';
-import { readConcept } from './successAnimation';
 import { PRESETS } from './data';
+
+/** The amount #anim shows when it opens without a payment. */
+const DEMO_AMOUNT = 10;
 
 type Screen = 'menu' | 'tip' | 'thanks' | 'anim';
 
@@ -51,8 +52,8 @@ export const App = () => {
 		<div className="app">
 			{screen === 'menu' && <MenuScreen onLeaveTip={openTip} />}
 			{screen === 'tip' && <TipForm form={form} onChange={setForm} onBack={openMenu} onPay={pay} />}
-			{screen === 'thanks' && <ThankYou amount={getAmount(form) ?? form.preset} concept={readConcept()} onBackToMenu={openMenu} />}
-			{screen === 'anim' && <AnimationLab onOpenMenu={openMenu} />}
+			{screen === 'thanks' && <AnimationLab amount={getAmount(form) ?? form.preset} onOpenMenu={openMenu} />}
+			{screen === 'anim' && <AnimationLab amount={DEMO_AMOUNT} onOpenMenu={openMenu} />}
 		</div>
 	);
 };

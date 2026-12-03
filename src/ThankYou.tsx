@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { IMG, formatEuro } from './data';
+import { downloadReceipt, newPaymentId } from './receipt';
 import { getConfetti, type ConceptId, type ConfettiPiece, type CssVars } from './successAnimation';
 
 type Props = {
@@ -30,8 +31,11 @@ const renderPiece = (piece: ConfettiPiece) => (
 export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMenu }: Props) => {
 	const [receipt, setReceipt] = useState<Receipt>('offer');
 	const [email, setEmail] = useState('');
+	const [paymentId] = useState(newPaymentId);
+	const [paidAt] = useState(() => new Date());
 
 	const openEmail = () => setReceipt('email');
+	const download = () => downloadReceipt({ restaurant: 'Hoxton Burgers', amount, date: paidAt, paymentId });
 	const handleEmail = (event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value);
 	const send = (event: FormEvent) => {
 		event.preventDefault();
@@ -52,9 +56,6 @@ export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMen
 					<div className="logo-card">
 						<img src={`${IMG}/logo.png`} width={112} height={112} alt="" />
 					</div>
-					<div className="check-badge">
-						<img src={`${IMG}/icons/done-white.svg`} width={24} height={24} alt="" />
-					</div>
 				</div>
 				<h1 className="thanks-title sx-rise" style={rise(0)}>
 					Thank you!
@@ -63,10 +64,13 @@ export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMen
 					Your tip of {formatEuro(amount)} was sent to the team
 				</p>
 
-				<div className="thanks-receipt sx-rise" style={rise(2)}>
+				<div className={receipt === 'offer' ? 'thanks-receipt thanks-receipt--row sx-rise' : 'thanks-receipt sx-rise'} style={rise(2)}>
+					<button type="button" className="std-btn std-btn--full" onClick={download}>
+						<span className="std-btn-inner std-btn-inner--sm">Download receipt</span>
+					</button>
 					{receipt === 'offer' && (
 						<button type="button" className="std-btn std-btn--full" onClick={openEmail}>
-							<span className="std-btn-inner std-btn-inner--sm">I need a receipt</span>
+							<span className="std-btn-inner std-btn-inner--sm">Send to my email</span>
 						</button>
 					)}
 					{receipt === 'email' && (

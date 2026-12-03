@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { ThankYou } from './ThankYou';
 import { CONCEPTS, readConcept, saveConcept, type Concept, type ConceptId } from './successAnimation';
 
-const DEMO_AMOUNT = 10;
-
 type ChipProps = { concept: Concept; index: number; isActive: boolean; onPick: (id: ConceptId) => void };
 
 const ConceptChip = ({ concept, index, isActive, onPick }: ChipProps) => {
@@ -16,10 +14,13 @@ const ConceptChip = ({ concept, index, isActive, onPick }: ChipProps) => {
 	);
 };
 
-type Props = { onOpenMenu: () => void };
+type Props = { amount: number; onOpenMenu: () => void };
 
-/** Picks the success animation concept and replays it. The pick also drives the screen after payment. */
-export const AnimationLab = ({ onOpenMenu }: Props) => {
+/**
+ * The success screen with a temporary panel on top: it picks the animation concept and replays it.
+ * The pick is saved, so the next payment opens with it too.
+ */
+export const AnimationLab = ({ amount, onOpenMenu }: Props) => {
 	const [concept, setConcept] = useState<ConceptId>(readConcept);
 	const [run, setRun] = useState(0);
 	const [isReduced, setIsReduced] = useState(false);
@@ -44,19 +45,19 @@ export const AnimationLab = ({ onOpenMenu }: Props) => {
 					{CONCEPTS.map((item, index) => (
 						<ConceptChip key={item.id} concept={item} index={index} isActive={item.id === concept} onPick={pick} />
 					))}
-				</div>
-				<div className="lab-row">
-					<p className="lab-note">{current.note}</p>
 					<button type="button" className="lab-replay" onClick={replay}>
 						↻ Replay
 					</button>
 				</div>
-				<label className="lab-toggle">
-					<input type="checkbox" checked={isReduced} onChange={toggleReduced} />
-					Reduced motion (what people with “Reduce motion” on their phone see)
-				</label>
+				<div className="lab-row">
+					<p className="lab-note">{current.note}</p>
+					<label className="lab-toggle">
+						<input type="checkbox" checked={isReduced} onChange={toggleReduced} />
+						Reduce motion
+					</label>
+				</div>
 			</div>
-			<ThankYou key={`${concept}-${run}`} amount={DEMO_AMOUNT} concept={concept} isReducedMotion={isReduced} onBackToMenu={onOpenMenu} />
+			<ThankYou key={`${concept}-${run}`} amount={amount} concept={concept} isReducedMotion={isReduced} onBackToMenu={onOpenMenu} />
 		</div>
 	);
 };
