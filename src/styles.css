@@ -1166,7 +1166,7 @@ p {
 	left: var(--x);
 	top: var(--y);
 	/* The fall overlaps the last quarter of the flight, where the piece barely moves. The ease-in starts it slow. */
-	animation: cf-fall var(--fall-dur, 1.6s) cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * 0.75 + var(--d2)) both;
+	animation: cf-fall var(--fall-dur, 1.6s) cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * var(--fall-at, 0.75) + var(--d2) * var(--d2-k, 1)) both;
 }
 
 /* The default piece is the 6×12 strip from Figma. Salutes extra pieces set their own shape. */
@@ -1295,9 +1295,12 @@ p {
 	}
 }
 
-/* Salutes A: a wide fan, a little longer flight. */
+/* Salutes A: a wide fan. The pieces keep some speed at the end of the flight and the fall starts at once, so they do not hang. */
 .sx--salutesA {
 	--cf-dur: 1s;
+	--cf-ease-y: cubic-bezier(0.2, 0.75, 0.5, 0.88);
+	--fall-at: 0.5;
+	--d2-k: 0.2;
 }
 
 /* Salutes B: the pieces shoot past their spot, hang there and fall slowly. */
