@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent } from 'react';
 import { AmountModal } from './AmountModal';
-import { COMMENT_CHIPS, DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, gifVideo } from './data';
+import { DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, gifVideo } from './data';
 import { revealAboveKeyboard, useKeyboardInset } from './keyboard';
 
 export type TipFormState = {
 	preset: number;
 	isCustom: boolean;
 	customAmount: number | null;
-	commentMode: 'pick' | 'write';
-	chips: string[];
 	text: string;
 	gif: string | null;
 	gifPage: number;
@@ -33,17 +31,6 @@ const Preset = ({ value, isActive, isHidden, onSelect }: PresetProps) => {
 	return (
 		<button type="button" className={`seg${isActive ? ' seg--active' : ''}`} onClick={handleClick} tabIndex={isHidden ? -1 : 0}>
 			{formatEuro(value)}
-		</button>
-	);
-};
-
-type ChipProps = { text: string; isActive: boolean; onToggle: (text: string) => void };
-
-const Chip = ({ text, isActive, onToggle }: ChipProps) => {
-	const handleClick = () => onToggle(text);
-	return (
-		<button type="button" className={`chip${isActive ? ' chip--active' : ''}`} onClick={handleClick} aria-pressed={isActive}>
-			{text}
 		</button>
 	);
 };
@@ -115,19 +102,6 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 	};
 	const backToPresets = () => update({ isCustom: false });
 
-	const toggleChip = (text: string) => {
-		const chips = form.chips.includes(text) ? form.chips.filter((chip) => chip !== text) : [...form.chips, text];
-		update({ chips });
-	};
-	// The first switch to Write starts the text from the picked chips.
-	const openWrite = () => {
-		update({ commentMode: 'write', text: form.text || form.chips.join(' ') });
-		window.setTimeout(() => commentRef.current?.focus({ preventScroll: true }), 30);
-	};
-	const openPick = () => {
-		setEmojiOpen(false);
-		update({ commentMode: 'pick' });
-	};
 	const handleCommentChange = (event: ChangeEvent<HTMLTextAreaElement>) => update({ text: event.target.value });
 	const handleCommentFocus = () => revealAboveKeyboard(commentRef.current, payBarRef.current);
 	const toggleEmoji = () => setEmojiOpen(!isEmojiOpen);
@@ -180,42 +154,26 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 				</section>
 
 				<section className="block block--tight">
-					<div className="block-head">
-						<h2 className="title">{form.commentMode === 'pick' ? 'Pick a comment' : 'Write a comment'}</h2>
-						<button type="button" key={form.commentMode} className="link link--swap" onClick={form.commentMode === 'pick' ? openWrite : openPick}>
-							{form.commentMode === 'pick' ? 'Write' : 'Pick'}
+					<div className="comment-field" data-reveal>
+						<textarea
+							ref={commentRef}
+							className="comment-input"
+							placeholder="Write a comment"
+							rows={1}
+							maxLength={200}
+							value={form.text}
+							onChange={handleCommentChange}
+							onFocus={handleCommentFocus}
+						/>
+						<button type="button" className={`emoji-btn${isEmojiOpen ? ' emoji-btn--active' : ''}`} onClick={toggleEmoji} aria-label="Emoji">
+							<img src={`${IMG}/icons/emoji.svg`} width={24} height={24} alt="" />
 						</button>
 					</div>
-					{form.commentMode === 'pick' ? (
-						<div className="chips swap-in">
-							{COMMENT_CHIPS.map((text) => (
-								<Chip key={text} text={text} isActive={form.chips.includes(text)} onToggle={toggleChip} />
+					{isEmojiOpen && (
+						<div className="emoji-panel">
+							{EMOJIS.map((emoji) => (
+								<Emoji key={emoji} emoji={emoji} onPick={pickEmoji} />
 							))}
-						</div>
-					) : (
-						<div className="swap-in">
-							<div className="comment-field" data-reveal>
-								<textarea
-									ref={commentRef}
-									className="comment-input"
-									placeholder="Your comment"
-									rows={1}
-									maxLength={200}
-									value={form.text}
-									onChange={handleCommentChange}
-									onFocus={handleCommentFocus}
-								/>
-								<button type="button" className={`emoji-btn${isEmojiOpen ? ' emoji-btn--active' : ''}`} onClick={toggleEmoji} aria-label="Emoji">
-									<img src={`${IMG}/icons/emoji.svg`} width={24} height={24} alt="" />
-								</button>
-							</div>
-							{isEmojiOpen && (
-								<div className="emoji-panel">
-									{EMOJIS.map((emoji) => (
-										<Emoji key={emoji} emoji={emoji} onPick={pickEmoji} />
-									))}
-								</div>
-							)}
 						</div>
 					)}
 				</section>

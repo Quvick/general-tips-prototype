@@ -17,8 +17,6 @@ const getInitialForm = (): TipFormState => ({
 	preset: PRESETS[0],
 	isCustom: false,
 	customAmount: null,
-	commentMode: 'pick',
-	chips: [],
 	text: '',
 	gif: null,
 	gifPage: 0,

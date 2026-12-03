@@ -7,8 +7,6 @@ export const CUSTOM_MAX = 500;
 
 export const DESCRIPTION = 'Family-run restaurant in the heart of Prague. Our team thanks you for every tip.';
 
-export const COMMENT_CHIPS = ['Thank you! ❤️', 'Delicious food 😋', 'Great service 👏', 'Loved it here ✨', 'See you soon 👋'];
-
 export const EMOJIS = ['❤️', '😊', '😋', '👏', '✨', '👋', '🙏', '🔥', '😍', '🥰', '👍', '🎉', '🍔', '🍻', '💯', '🤩'];
 
 /**
