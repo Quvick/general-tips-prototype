@@ -1,10 +1,13 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { IMG, formatEuro } from './data';
 import { downloadReceipt, newPaymentId } from './receipt';
-import { getConfetti, type ConfettiPiece, type CssVars } from './successAnimation';
+import { getConfetti, getFireworks, type ConceptId, type ConfettiPiece, type CssVars, type Firework, type Spark } from './successAnimation';
 
 type Props = {
 	amount: number;
+	concept: ConceptId;
+	/** Plays the reduced-motion version even when the phone does not ask for it. */
+	isReducedMotion?: boolean;
 	onBackToMenu: () => void;
 };
 
@@ -25,7 +28,20 @@ const renderPiece = (piece: ConfettiPiece) => (
 	</div>
 );
 
-export const ThankYou = ({ amount, onBackToMenu }: Props) => {
+const renderSpark = (spark: Spark) => (
+	<div key={spark.key} className="fw-ray" style={spark.style}>
+		<div className={spark.isDot ? 'fw-spark fw-spark--dot' : 'fw-spark'} />
+	</div>
+);
+
+const renderFirework = (firework: Firework) => (
+	<div key={firework.key} className="fw" style={firework.style}>
+		{firework.flash > 0 && <div className="fw-flash" />}
+		{firework.sparks.map(renderSpark)}
+	</div>
+);
+
+export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMenu }: Props) => {
 	const [receipt, setReceipt] = useState<Receipt>('email');
 	const [email, setEmail] = useState('');
 	const [paymentId] = useState(newPaymentId);
@@ -39,14 +55,15 @@ export const ThankYou = ({ amount, onBackToMenu }: Props) => {
 	};
 
 	return (
-		<div className="screen thanks sx">
+		<div className={`screen thanks sx sx--${concept}${isReducedMotion ? ' sx--reduced' : ''}`}>
 			<div className="thanks-message">
 				<div className="sx-hero" aria-hidden="true">
 					<div className="halo-pulse" />
 					<img className="halo halo--320" src={`${IMG}/halo-320.svg`} width={320} height={320} alt="" />
 					<img className="halo halo--248" src={`${IMG}/halo-248.svg`} width={248} height={248} alt="" />
 					<img className="halo halo--184" src={`${IMG}/halo-184.svg`} width={184} height={184} alt="" />
-					<div className="confetti">{getConfetti().map(renderPiece)}</div>
+					<div className="fireworks">{getFireworks(concept).map(renderFirework)}</div>
+					<div className="confetti">{getConfetti(concept).map(renderPiece)}</div>
 					<div className="logo-card">
 						<div className="logo-flip">
 							<div className="logo-face logo-face--done">

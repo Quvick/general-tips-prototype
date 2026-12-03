@@ -1024,6 +1024,8 @@ p {
  * the card flips to the logo (0.8–1.35 s). As the logo shows, halo waves spread and
  * confetti bursts from it (from 1.1 s). From about 1.8 s each piece goes straight on from its
  * flight to a slow fall, then a faster one. All confetti is gone by about 3.7 s.
+ * Salvo, Salutes and Ring swap the first confetti burst for fireworks and send the
+ * confetti right after them (see successAnimation.ts).
  */
 .sx {
 	--text-at: 0.35s;
@@ -1302,6 +1304,87 @@ p {
 	}
 }
 
+/* Fireworks: each spark is a streak (or a dot) that flies out along its own angle and fades. */
+.fireworks {
+	position: absolute;
+	inset: 0;
+}
+
+.fw,
+.fw-ray {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+
+.fw {
+	left: var(--x);
+	top: var(--y);
+}
+
+.fw-flash {
+	position: absolute;
+	left: calc(var(--flash) / -2);
+	top: calc(var(--flash) / -2);
+	width: var(--flash);
+	height: var(--flash);
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0, rgba(255, 214, 140, 0.7) 25%, rgba(255, 150, 27, 0) 70%);
+	animation: fw-flash 0.4s ease-out calc(var(--burst-at) + var(--t)) both;
+}
+
+/* 0deg points up. */
+.fw-ray {
+	transform: rotate(var(--a));
+}
+
+.fw-spark {
+	position: absolute;
+	left: calc(var(--w) / -2);
+	top: calc(-1 * var(--len));
+	width: var(--w);
+	height: var(--len);
+	border-radius: var(--w);
+	background: linear-gradient(to top, rgba(255, 255, 255, 0), var(--c));
+	transform-origin: 50% 100%;
+	animation: fw-fly var(--dur) cubic-bezier(0.15, 0.75, 0.3, 1) calc(var(--burst-at) + var(--t)) both;
+}
+
+.fw-spark--dot {
+	background: var(--c);
+}
+
+@keyframes fw-flash {
+	from {
+		transform: scale(0.2);
+		opacity: 0;
+	}
+	15% {
+		opacity: 1;
+	}
+	to {
+		transform: scale(1);
+		opacity: 0;
+	}
+}
+
+@keyframes fw-fly {
+	from {
+		transform: translateY(calc(-1 * var(--from))) scaleY(0.4);
+		opacity: 0;
+	}
+	8% {
+		opacity: 1;
+	}
+	55% {
+		opacity: 1;
+	}
+	to {
+		transform: translateY(calc(-1 * (var(--from) + var(--dist)))) scaleY(0.5);
+		opacity: 0;
+	}
+}
+
 /* Text, receipt and button: one after another from --text-at. */
 .sx-rise {
 	animation: sx-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--text-at) + var(--i) * 70ms) both;
@@ -1312,7 +1395,7 @@ p {
 	animation: fade 0.6s ease-out both;
 }
 
-/* Reduced motion: no movement and no confetti, the screen fades in with the logo shown. */
+/* Reduced motion: no movement, confetti or fireworks. The screen fades in with the logo shown. */
 @media (prefers-reduced-motion: reduce) {
 	.sx *,
 	.sx::before {
@@ -1320,6 +1403,7 @@ p {
 	}
 
 	.sx .confetti,
+	.sx .fireworks,
 	.sx .halo-pulse {
 		display: none;
 	}
@@ -1327,4 +1411,103 @@ p {
 	.sx {
 		animation: fade 0.3s ease-out both !important;
 	}
+}
+
+/* The panel's "Reduce motion" switch: the same rules as above. */
+.sx--reduced *,
+.sx--reduced::before {
+	animation: none !important;
+}
+
+.sx--reduced .confetti,
+.sx--reduced .fireworks,
+.sx--reduced .halo-pulse {
+	display: none;
+}
+
+.sx.sx--reduced {
+	animation: fade 0.3s ease-out both;
+}
+
+/* ---------- Animation panel (temporary tool) ---------- */
+
+.lab {
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
+
+.lab .thanks {
+	flex: 1;
+	min-height: 0;
+}
+
+.lab .thanks-message {
+	padding-top: 16px;
+}
+
+.lab-panel {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+	background: var(--bg);
+	border-bottom: 1px solid var(--line);
+}
+
+.lab-chips {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr) auto;
+	gap: 4px;
+}
+
+.lab-chip,
+.lab-replay {
+	padding: 7px 4px;
+	border-radius: 8px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.lab-chip {
+	background: #fff;
+	box-shadow: var(--shadow-btn);
+	color: var(--d200);
+}
+
+.lab-chip--active {
+	color: var(--choice);
+	box-shadow: inset 0 0 0 1.5px var(--choice);
+}
+
+.lab-replay {
+	padding: 7px 10px;
+	background: var(--d200);
+	color: #fff;
+}
+
+.lab-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.lab-note {
+	flex: 1;
+	font-size: 11px;
+	line-height: 1.35;
+	color: var(--grey);
+}
+
+.lab-toggle {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	color: var(--grey);
 }
