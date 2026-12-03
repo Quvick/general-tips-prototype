@@ -51,10 +51,10 @@ const pieceStyle = (piece: Piece, r0: number, delay: number, next: () => number)
 	'--fy': `${HERO.cy - piece.y}px`,
 	'--d': `${delay}s`,
 	'--c': piece.color,
-	// How each piece falls away at the end.
+	// How each piece falls away after it lands. --d2 spreads the starts a little.
 	'--fall-y': `${70 + next() * 90}px`,
 	'--fall-r': `${(next() - 0.5) * 220}deg`,
-	'--d2': `${next() * 0.5}s`,
+	'--d2': `${next() * 0.25}s`,
 });
 
 const tempPiece = (i: number, next: () => number): ConfettiPiece => {
