@@ -97,8 +97,8 @@ export const ThankYou = ({ amount, concept, isReducedMotion = false, onBackToMen
 								value={email}
 								onChange={handleEmail}
 							/>
-							<button type="submit" className="email-send" disabled={!isEmail(email)}>
-								Send
+							<button type="submit" className="email-send" disabled={!isEmail(email)} aria-label="Send receipt">
+								<img src={`${IMG}/icons/${isEmail(email) ? 'send-mail' : 'send-mail-off'}.svg`} width={24} height={24} alt="" />
 							</button>
 						</form>
 					)}

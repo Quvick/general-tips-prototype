@@ -925,48 +925,52 @@ p {
 	font-size: 13px;
 }
 
+/* Email field: Figma "TextField with button", the same wrapper as the comment field. */
 .email-field {
 	width: 100%;
 	display: flex;
-	align-items: center;
-	gap: 8px;
-	background: #fff;
-	border-radius: 12px;
-	box-shadow: inset 0 0 0 2px var(--line);
-	padding: 4px 4px 4px 14px;
+	align-items: stretch;
+	gap: 2px;
+	background: var(--fill);
+	border-radius: 8px;
+	padding: 2px;
 	animation: fade 0.2s ease-out;
 }
 
+/* 16 px text keeps iOS Safari from zooming in on focus. */
 .email-input {
 	flex: 1;
 	min-width: 0;
 	border: 0;
 	outline: none;
-	background: transparent;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: var(--shadow-btn);
+	padding: 10px 12px;
 	font: inherit;
 	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
 	color: var(--d100);
-	padding: 8px 0;
 }
 
 .email-input::placeholder {
-	color: #bfc0c2;
-	font-size: 13px;
+	color: #c4c5c7;
+	font-size: 12px;
 }
 
 .email-send {
+	display: flex;
+	align-items: center;
+	padding: 6px 12px;
+	border-radius: 6px;
 	background: #fff;
-	border-radius: 8px;
-	box-shadow: inset 0 0 0 1.5px var(--line);
-	padding: 8px 16px;
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 16px;
-	color: var(--d200);
+	box-shadow: var(--shadow-btn);
 }
 
 .email-send:disabled {
-	color: #bfc0c2;
+	background: rgba(23, 41, 74, 0.05);
+	box-shadow: none;
 }
 
 .receipt-note {
