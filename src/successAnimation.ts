@@ -1,15 +1,15 @@
 import type { CSSProperties } from 'react';
 
-export type ConceptId = 'burst' | 'salvo' | 'salutes' | 'ring';
+export type ConceptId = 'burst' | 'salutesA' | 'salutesB' | 'salutesC';
 
 export type Concept = { id: ConceptId; name: string; note: string };
 
 /** Every concept opens with the green check card, the flip and the halo waves. */
 export const CONCEPTS: Concept[] = [
 	{ id: 'burst', name: 'Confetti', note: 'Confetti bursts out of the logo, then falls away.' },
-	{ id: 'salvo', name: 'Salvo', note: 'One big firework salvo from behind the logo, then confetti.' },
-	{ id: 'salutes', name: 'Salutes', note: 'Small fireworks pop one by one around the logo, each drops confetti.' },
-	{ id: 'ring', name: 'Ring', note: 'A ring of sparks runs out with the halo wave, then confetti.' },
+	{ id: 'salutesA', name: 'Salutes A', note: 'Small salutes, then a wide fan of confetti out to the screen edges.' },
+	{ id: 'salutesB', name: 'Salutes B', note: 'Small salutes throw more confetti up high. It floats, then falls slowly.' },
+	{ id: 'salutesC', name: 'Salutes C', note: 'Bigger salutes farther out. Each opens its own cap of confetti.' },
 ];
 
 const STORAGE_KEY = 'tips-success-concept';
@@ -39,6 +39,7 @@ export type CssVars = CSSProperties & Record<`--${string}`, string | number>;
 
 type Point = { x: number; y: number };
 type Piece = Point & { r: number; color: string };
+type Shape = { w: number; h: number; rad: number };
 
 const CHOICE = '#eb7353';
 const GREEN = '#27ae60';
@@ -48,7 +49,10 @@ const COLORS = [CHOICE, GREEN, ORANGE];
 /** The hero is 320×248, as in Figma. The logo center is the center of every halo. */
 const HERO = { cx: 160, cy: 124 };
 
-/** Confetti centers and angles from Figma frame 25780:22930. Pieces land here, then fall away. */
+/** The logo card in hero coordinates, with a small margin. Confetti does not land behind it. */
+const LOGO = { left: 86, top: 50, right: 234, bottom: 198 };
+
+/** Confetti centers and angles from Figma frame 25780:22930. Confetti lands here, then falls away. */
 const RESTING: Piece[] = [
 	{ x: 34.8, y: 46.7, r: 20, color: CHOICE },
 	{ x: 71.3, y: 200.2, r: -25, color: GREEN },
@@ -65,8 +69,20 @@ const RESTING: Piece[] = [
 /** In Confetti, extra pieces fly past the resting spots and fade out on the way. */
 const TEMP_COUNT = 18;
 
-/** Salutes: where each small firework pops and when, from `--burst-at`. */
-const SALUTES = [
+/** Salutes confetti mixes strips, squares and dots. Sizes in px. */
+const SHAPES: Shape[] = [
+	{ w: 6, h: 12, rad: 2 },
+	{ w: 4, h: 9, rad: 1.5 },
+	{ w: 8, h: 8, rad: 1.5 },
+	{ w: 6, h: 6, rad: 3 },
+	{ w: 5, h: 14, rad: 2 },
+	{ w: 9, h: 5, rad: 1.5 },
+];
+
+type Salute = Point & { t: number };
+
+/** Salutes A and B: five small salutes pop one by one around the logo. Times count from `--burst-at`. */
+const SMALL_SALUTES: Salute[] = [
 	{ x: 50, y: 48, t: 0 },
 	{ x: 272, y: 40, t: 0.15 },
 	{ x: 38, y: 180, t: 0.3 },
@@ -74,17 +90,13 @@ const SALUTES = [
 	{ x: 186, y: -8, t: 0.6 },
 ];
 
-/** Salutes add this many pieces, so more confetti stays after the fireworks. */
-const SALUTE_EXTRA = 22;
-
-/** Shapes for the extra pieces: strips, squares and dots. Sizes in px. */
-const SHAPES = [
-	{ w: 6, h: 12, rad: 2 },
-	{ w: 4, h: 9, rad: 1.5 },
-	{ w: 8, h: 8, rad: 1.5 },
-	{ w: 6, h: 6, rad: 3 },
-	{ w: 5, h: 14, rad: 2 },
-	{ w: 9, h: 5, rad: 1.5 },
+/** Salutes C: bigger salutes, farther from the logo. */
+const BIG_SALUTES: Salute[] = [
+	{ x: 30, y: 80, t: 0 },
+	{ x: 290, y: 70, t: 0.18 },
+	{ x: 16, y: 230, t: 0.36 },
+	{ x: 304, y: 222, t: 0.54 },
+	{ x: 160, y: 24, t: 0.72 },
 ];
 
 /** Seeded random, so every replay draws the same picture. */
@@ -101,7 +113,7 @@ export type ConfettiPiece = { key: string; isTemp: boolean; style: CssVars };
 type Start = Point & { r0: number; delay: number };
 
 /** `start` is where the piece flies from. `delay` counts from `--burst-at` in the stylesheet. */
-const pieceStyle = (piece: Piece, start: Start, next: () => number): CssVars => ({
+const pieceStyle = (piece: Piece, start: Start, next: () => number, shape?: Shape): CssVars => ({
 	'--x': `${piece.x}px`,
 	'--y': `${piece.y}px`,
 	'--r': `${piece.r}deg`,
@@ -114,31 +126,14 @@ const pieceStyle = (piece: Piece, start: Start, next: () => number): CssVars => 
 	'--fall-y': `${70 + next() * 90}px`,
 	'--fall-r': `${(next() - 0.5) * 220}deg`,
 	'--d2': `${next() * 0.25}s`,
+	...(shape && { '--w': `${shape.w}px`, '--h': `${shape.h}px`, '--rad': `${shape.rad}px` }),
 });
 
-/** A point on the way from the logo center to `piece`. `share` 0 is the center, 1 is the piece. */
-const towards = (piece: Point, share: number): Point => ({
-	x: HERO.cx + (piece.x - HERO.cx) * share,
-	y: HERO.cy + (piece.y - HERO.cy) * share,
-});
+const center = { x: HERO.cx, y: HERO.cy };
 
-const nearestSalute = (piece: Point) =>
-	SALUTES.reduce((best, salute) => (Math.hypot(salute.x - piece.x, salute.y - piece.y) < Math.hypot(best.x - piece.x, best.y - piece.y) ? salute : best));
-
-const restingStart = (concept: ConceptId, piece: Piece, i: number): Start => {
+const burstPiece = (piece: Piece, i: number, next: () => number): ConfettiPiece => {
 	const side = piece.x < HERO.cx ? -1 : 1;
-	switch (concept) {
-		case 'burst':
-			return { ...towards(piece, 0), r0: piece.r - 200 * side, delay: i * 0.012 };
-		case 'salvo':
-			return { ...towards(piece, 0.35), r0: piece.r - 160 * side, delay: 0.3 + i * 0.015 };
-		case 'salutes': {
-			const salute = nearestSalute(piece);
-			return { x: salute.x, y: salute.y, r0: piece.r - 140 * side, delay: salute.t + 0.2 };
-		}
-		case 'ring':
-			return { ...towards(piece, 0.45), r0: piece.r - 160 * side, delay: 0.3 + (i % 5) * 0.02 };
-	}
+	return { key: `p${i}`, isTemp: false, style: pieceStyle(piece, { ...center, r0: piece.r - 200 * side, delay: i * 0.012 }, next) };
 };
 
 const tempPiece = (i: number, next: () => number): ConfettiPiece => {
@@ -146,31 +141,71 @@ const tempPiece = (i: number, next: () => number): ConfettiPiece => {
 	const distance = 150 + next() * 90;
 	const r = Math.round(next() * 360);
 	const piece = { x: HERO.cx + Math.cos(angle) * distance, y: HERO.cy + Math.sin(angle) * distance, r, color: COLORS[i % COLORS.length] };
-	return { key: `t${i}`, isTemp: true, style: pieceStyle(piece, { ...towards(piece, 0), r0: r - 360, delay: next() * 0.08 }, next) };
+	return { key: `t${i}`, isTemp: true, style: pieceStyle(piece, { ...center, r0: r - 360, delay: next() * 0.08 }, next) };
 };
 
-/** Extra Salutes pieces of mixed shapes, spread over the top of the screen. Each leaves its nearest salute. */
-const saluteExtra = (i: number, next: () => number): ConfettiPiece => {
-	const piece = { x: -20 + next() * 360, y: -30 + next() * 270, r: Math.round(next() * 180 - 90), color: COLORS[i % COLORS.length] };
-	const salute = nearestSalute(piece);
-	const shape = SHAPES[i % SHAPES.length];
-	const start = { x: salute.x, y: salute.y, r0: piece.r - 200 + next() * 80, delay: salute.t + 0.15 + next() * 0.15 };
-	return {
-		key: `e${i}`,
-		isTemp: false,
-		style: { ...pieceStyle(piece, start, next), '--w': `${shape.w}px`, '--h': `${shape.h}px`, '--rad': `${shape.rad}px` },
-	};
+const isBehindLogo = (p: Point) => p.x > LOGO.left && p.x < LOGO.right && p.y > LOGO.top && p.y < LOGO.bottom;
+
+type Area = { left: number; top: number; right: number; bottom: number; cols: number; rows: number };
+
+/**
+ * One spot per grid cell, moved at random inside its cell. The spots then cover the area
+ * evenly, with no clumps and no holes. Cells behind the logo stay empty.
+ */
+const spreadSpots = (area: Area, next: () => number): Point[] => {
+	const cellW = (area.right - area.left) / area.cols;
+	const cellH = (area.bottom - area.top) / area.rows;
+	const spots: Point[] = [];
+	for (let row = 0; row < area.rows; row++) {
+		for (let col = 0; col < area.cols; col++) {
+			const spot = { x: area.left + (col + 0.15 + next() * 0.7) * cellW, y: area.top + (row + 0.15 + next() * 0.7) * cellH };
+			if (!isBehindLogo(spot)) spots.push(spot);
+		}
+	}
+	return spots;
 };
+
+const nearest = (salutes: Salute[], p: Point) =>
+	salutes.reduce((best, salute) => (Math.hypot(salute.x - p.x, salute.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? salute : best));
+
+/** A spin of 200–520° to either side, so pieces do not turn in step. */
+const spin = (next: () => number) => (next() < 0.5 ? -1 : 1) * (200 + next() * 320);
+
+const salutePiece = (key: string, spot: Point, from: Salute, i: number, next: () => number): ConfettiPiece => {
+	const piece = { ...spot, r: Math.round(next() * 180 - 90), color: COLORS[i % COLORS.length] };
+	const start = { x: from.x, y: from.y, r0: piece.r + spin(next), delay: from.t + 0.12 + next() * 0.18 };
+	return { key, isTemp: false, style: pieceStyle(piece, start, next, SHAPES[i % SHAPES.length]) };
+};
+
+/** Salutes A: 8×6 cells from screen edge to screen edge. */
+const AREA_A: Area = { left: -30, top: -50, right: 350, bottom: 240, cols: 8, rows: 6 };
+
+/** Salutes B: more cells, reaching higher up. */
+const AREA_B: Area = { left: -30, top: -70, right: 350, bottom: 220, cols: 9, rows: 7 };
+
+/** Salutes C: each salute opens a cap of pieces over itself, from upper left to upper right. */
+const capPieces = (next: () => number): ConfettiPiece[] =>
+	BIG_SALUTES.flatMap((salute, s) =>
+		Array.from({ length: 9 }, (_, i) => {
+			const angle = Math.PI * (1.08 + (i / 8) * 0.84) + (next() - 0.5) * 0.12;
+			const reach = 44 + next() * 30;
+			const spot = { x: salute.x + Math.cos(angle) * reach, y: salute.y + Math.sin(angle) * reach * 0.7 + 10 };
+			return salutePiece(`c${s}-${i}`, spot, salute, s * 9 + i, next);
+		}),
+	);
 
 export const getConfetti = (concept: ConceptId): ConfettiPiece[] => {
 	const next = random(48611);
-	const resting = RESTING.map((piece, i) => ({ key: `p${i}`, isTemp: false, style: pieceStyle(piece, restingStart(concept, piece, i), next) }));
-	if (concept === 'salutes') {
-		const extra = random(30011);
-		return [...resting, ...Array.from({ length: SALUTE_EXTRA }, (_, i) => saluteExtra(i, extra))];
+	switch (concept) {
+		case 'burst':
+			return [...RESTING.map((piece, i) => burstPiece(piece, i, next)), ...Array.from({ length: TEMP_COUNT }, (_, i) => tempPiece(i, next))];
+		case 'salutesA':
+			return spreadSpots(AREA_A, next).map((spot, i) => salutePiece(`a${i}`, spot, nearest(SMALL_SALUTES, spot), i, next));
+		case 'salutesB':
+			return spreadSpots(AREA_B, next).map((spot, i) => salutePiece(`b${i}`, spot, nearest(SMALL_SALUTES, spot), i, next));
+		case 'salutesC':
+			return capPieces(next);
 	}
-	// The fireworks replace the first burst, so only Confetti has the extra pieces.
-	return concept === 'burst' ? [...resting, ...Array.from({ length: TEMP_COUNT }, (_, i) => tempPiece(i, next))] : resting;
 };
 
 export type Spark = { key: string; isDot: boolean; style: CssVars };
@@ -195,41 +230,29 @@ const sparks = (set: SparkSet, prefix: string, next: () => number): Spark[] =>
 		},
 	}));
 
-const firework = (key: string, at: Point, t: number, flash: number, list: Spark[]): Firework => ({
+const firework = (key: string, at: Salute, flash: number, list: Spark[]): Firework => ({
 	key,
 	flash,
-	style: { '--x': `${at.x}px`, '--y': `${at.y}px`, '--t': `${t}s`, '--flash': `${flash}px` },
+	style: { '--x': `${at.x}px`, '--y': `${at.y}px`, '--t': `${at.t}s`, '--flash': `${flash}px` },
 	sparks: list,
 });
 
-/** Times count from `--burst-at`, the moment the logo shows. Confetti has no fireworks. */
+const smallSalute = (salute: Salute, i: number, next: () => number) =>
+	firework(`s${i}`, salute, 56, [
+		...sparks({ count: 12, from: 4, dist: [30, 46], len: 12, width: 2, dur: 0.7, t: salute.t, isDot: false, colors: [COLORS[i % COLORS.length]] }, `r${i}-`, next),
+		...sparks({ count: 6, from: 2, dist: [14, 24], len: 3, width: 3, dur: 0.6, t: salute.t + 0.05, isDot: true, colors: [ORANGE] }, `d${i}-`, next),
+	]);
+
+const bigSalute = (salute: Salute, i: number, next: () => number) =>
+	firework(`b${i}`, salute, 90, [
+		...sparks({ count: 16, from: 6, dist: [50, 72], len: 16, width: 2.5, dur: 0.8, t: salute.t, isDot: false, colors: [COLORS[i % COLORS.length], ORANGE] }, `r${i}-`, next),
+		...sparks({ count: 8, from: 4, dist: [24, 38], len: 4, width: 4, dur: 0.7, t: salute.t + 0.05, isDot: true, colors: [CHOICE, ORANGE] }, `d${i}-`, next),
+	]);
+
+/** Confetti has no fireworks. */
 export const getFireworks = (concept: ConceptId): Firework[] => {
 	const next = random(7919);
-	const center = { x: HERO.cx, y: HERO.cy };
-	switch (concept) {
-		case 'burst':
-			return [];
-		case 'salvo':
-			return [
-				firework('salvo', center, 0, 190, [
-					...sparks({ count: 28, from: 40, dist: [110, 160], len: 24, width: 2.5, dur: 0.9, t: 0, isDot: false, colors: [CHOICE, ORANGE, GREEN] }, 'r', next),
-					...sparks({ count: 14, from: 30, dist: [55, 85], len: 4, width: 4, dur: 0.8, t: 0.08, isDot: true, colors: [ORANGE, CHOICE] }, 'd', next),
-				]),
-			];
-		case 'salutes':
-			return SALUTES.map((salute, i) => {
-				const color = COLORS[i % COLORS.length];
-				return firework(`s${i}`, salute, salute.t, 56, [
-					...sparks({ count: 12, from: 4, dist: [30, 46], len: 12, width: 2, dur: 0.7, t: salute.t, isDot: false, colors: [color] }, `r${i}-`, next),
-					...sparks({ count: 6, from: 2, dist: [14, 24], len: 3, width: 3, dur: 0.6, t: salute.t + 0.05, isDot: true, colors: [ORANGE] }, `d${i}-`, next),
-				]);
-			});
-		case 'ring':
-			return [
-				firework('ring', center, -0.1, 0, [
-					...sparks({ count: 36, from: 72, dist: [90, 110], len: 14, width: 2, dur: 0.9, t: -0.1, isDot: false, colors: [GREEN, ORANGE] }, 'r', next),
-					...sparks({ count: 24, from: 72, dist: [130, 150], len: 4, width: 4, dur: 1, t: 0.05, isDot: true, colors: [CHOICE, ORANGE] }, 'd', next),
-				]),
-			];
-	}
+	if (concept === 'burst') return [];
+	if (concept === 'salutesC') return BIG_SALUTES.map((salute, i) => bigSalute(salute, i, next));
+	return SMALL_SALUTES.map((salute, i) => smallSalute(salute, i, next));
 };

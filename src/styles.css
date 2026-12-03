@@ -883,16 +883,6 @@ p {
 	padding: 0 24px calc(24px + env(safe-area-inset-bottom));
 }
 
-/* Green glow at the top, from Figma frame 25780:22930. */
-.thanks::before {
-	content: '';
-	position: absolute;
-	inset: 0 0 auto;
-	height: 360px;
-	background: linear-gradient(to bottom, rgba(39, 174, 96, 0.14), rgba(39, 174, 96, 0));
-	pointer-events: none;
-}
-
 .thanks-message {
 	position: relative;
 	flex: 1;
@@ -1024,7 +1014,7 @@ p {
  * the card flips to the logo (0.8–1.35 s). As the logo shows, halo waves spread and
  * confetti bursts from it (from 1.1 s). From about 1.8 s each piece goes straight on from its
  * flight to a slow fall, then a faster one. All confetti is gone by about 3.7 s.
- * Salvo, Salutes and Ring swap the first confetti burst for fireworks and send the
+ * The Salutes variants swap the first confetti burst for five salutes and send the
  * confetti right after them (see successAnimation.ts).
  */
 .sx {
@@ -1176,7 +1166,7 @@ p {
 	left: var(--x);
 	top: var(--y);
 	/* The fall overlaps the last quarter of the flight, where the piece barely moves. The ease-in starts it slow. */
-	animation: cf-fall 1.6s cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * 0.75 + var(--d2)) both;
+	animation: cf-fall var(--fall-dur, 1.6s) cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * 0.75 + var(--d2)) both;
 }
 
 /* The default piece is the 6×12 strip from Figma. Salutes extra pieces set their own shape. */
@@ -1198,7 +1188,7 @@ p {
 }
 
 .cf-y {
-	animation: cf-y var(--cf-dur) var(--cf-ease) calc(var(--burst-at) + var(--d)) both;
+	animation: cf-y var(--cf-dur) var(--cf-ease-y, var(--cf-ease)) calc(var(--burst-at) + var(--d)) both;
 }
 
 .cf--temp .cf-piece {
@@ -1305,6 +1295,18 @@ p {
 	}
 }
 
+/* Salutes A: a wide fan, a little longer flight. */
+.sx--salutesA {
+	--cf-dur: 1s;
+}
+
+/* Salutes B: the pieces shoot past their spot, hang there and fall slowly. */
+.sx--salutesB {
+	--cf-dur: 1.3s;
+	--cf-ease-y: cubic-bezier(0.2, 1.45, 0.4, 1);
+	--fall-dur: 2.4s;
+}
+
 /* Fireworks: each spark is a streak (or a dot) that flies out along its own angle and fades. */
 .fireworks {
 	position: absolute;
@@ -1392,14 +1394,9 @@ p {
 	--from-y: 10px;
 }
 
-.sx::before {
-	animation: fade 0.6s ease-out both;
-}
-
 /* Reduced motion: no movement, confetti or fireworks. The screen fades in with the logo shown. */
 @media (prefers-reduced-motion: reduce) {
-	.sx *,
-	.sx::before {
+	.sx * {
 		animation: none !important;
 	}
 
@@ -1415,8 +1412,7 @@ p {
 }
 
 /* The panel's "Reduce motion" switch: the same rules as above. */
-.sx--reduced *,
-.sx--reduced::before {
+.sx--reduced * {
 	animation: none !important;
 }
 
