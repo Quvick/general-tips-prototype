@@ -74,6 +74,19 @@ const SALUTES = [
 	{ x: 186, y: -8, t: 0.6 },
 ];
 
+/** Salutes add this many pieces, so more confetti stays after the fireworks. */
+const SALUTE_EXTRA = 22;
+
+/** Shapes for the extra pieces: strips, squares and dots. Sizes in px. */
+const SHAPES = [
+	{ w: 6, h: 12, rad: 2 },
+	{ w: 4, h: 9, rad: 1.5 },
+	{ w: 8, h: 8, rad: 1.5 },
+	{ w: 6, h: 6, rad: 3 },
+	{ w: 5, h: 14, rad: 2 },
+	{ w: 9, h: 5, rad: 1.5 },
+];
+
 /** Seeded random, so every replay draws the same picture. */
 const random = (seed: number) => {
 	let state = seed;
@@ -136,9 +149,26 @@ const tempPiece = (i: number, next: () => number): ConfettiPiece => {
 	return { key: `t${i}`, isTemp: true, style: pieceStyle(piece, { ...towards(piece, 0), r0: r - 360, delay: next() * 0.08 }, next) };
 };
 
+/** Extra Salutes pieces of mixed shapes, spread over the top of the screen. Each leaves its nearest salute. */
+const saluteExtra = (i: number, next: () => number): ConfettiPiece => {
+	const piece = { x: -20 + next() * 360, y: -30 + next() * 270, r: Math.round(next() * 180 - 90), color: COLORS[i % COLORS.length] };
+	const salute = nearestSalute(piece);
+	const shape = SHAPES[i % SHAPES.length];
+	const start = { x: salute.x, y: salute.y, r0: piece.r - 200 + next() * 80, delay: salute.t + 0.15 + next() * 0.15 };
+	return {
+		key: `e${i}`,
+		isTemp: false,
+		style: { ...pieceStyle(piece, start, next), '--w': `${shape.w}px`, '--h': `${shape.h}px`, '--rad': `${shape.rad}px` },
+	};
+};
+
 export const getConfetti = (concept: ConceptId): ConfettiPiece[] => {
 	const next = random(48611);
 	const resting = RESTING.map((piece, i) => ({ key: `p${i}`, isTemp: false, style: pieceStyle(piece, restingStart(concept, piece, i), next) }));
+	if (concept === 'salutes') {
+		const extra = random(30011);
+		return [...resting, ...Array.from({ length: SALUTE_EXTRA }, (_, i) => saluteExtra(i, extra))];
+	}
 	// The fireworks replace the first burst, so only Confetti has the extra pieces.
 	return concept === 'burst' ? [...resting, ...Array.from({ length: TEMP_COUNT }, (_, i) => tempPiece(i, next))] : resting;
 };

@@ -1179,13 +1179,14 @@ p {
 	animation: cf-fall 1.6s cubic-bezier(0.35, 0, 0.7, 0.55) calc(var(--burst-at) + var(--d) + var(--cf-dur) * 0.75 + var(--d2)) both;
 }
 
+/* The default piece is the 6×12 strip from Figma. Salutes extra pieces set their own shape. */
 .cf-piece {
 	position: absolute;
-	left: -3px;
-	top: -6px;
-	width: 6px;
-	height: 12px;
-	border-radius: 2px;
+	left: calc(var(--w, 6px) / -2);
+	top: calc(var(--h, 12px) / -2);
+	width: var(--w, 6px);
+	height: var(--h, 12px);
+	border-radius: var(--rad, 2px);
 	background: var(--c);
 	transform: rotate(var(--r));
 	animation: cf-turn var(--cf-dur) ease-out calc(var(--burst-at) + var(--d)) both;
