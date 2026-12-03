@@ -88,7 +88,8 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 	const selectPreset = (value: number) => update({ preset: value });
 	// The field gets focus in the same tap, so iOS opens the keyboard.
 	const openModal = () => {
-		setDraft(form.customAmount === null ? '' : String(form.customAmount));
+		// The first time the field starts from the selected preset.
+		setDraft(String(form.customAmount ?? form.preset));
 		setModalOpen(true);
 		modalInputRef.current?.focus({ preventScroll: true });
 	};
