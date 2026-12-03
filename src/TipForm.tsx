@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type FormEvent } from 'react';
-import { COMMENT_CHIPS, CUSTOM_MAX, CUSTOM_MIN, DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, gifVideo, parseCustom } from './data';
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent } from 'react';
+import { AmountModal } from './AmountModal';
+import { COMMENT_CHIPS, DESCRIPTION, EMOJIS, GIFS, GIFS_PER_PAGE, IMG, PRESETS, formatEuro, gifVideo } from './data';
 import { revealAboveKeyboard, useKeyboardInset } from './keyboard';
 
 export type TipFormState = {
 	preset: number;
 	isCustom: boolean;
-	customText: string;
+	customAmount: number | null;
 	commentMode: 'pick' | 'write';
 	chips: string[];
 	text: string;
@@ -23,7 +24,7 @@ type Props = {
 const PAGE_COUNT = Math.ceil(GIFS.length / GIFS_PER_PAGE);
 
 /** The amount Pay sends: the custom one in the custom state, else the selected preset. */
-export const getAmount = (form: TipFormState) => (form.isCustom ? parseCustom(form.customText) : form.preset);
+export const getAmount = (form: TipFormState) => (form.isCustom ? form.customAmount : form.preset);
 
 type PresetProps = { value: number; isActive: boolean; isHidden: boolean; onSelect: (value: number) => void };
 
@@ -86,7 +87,9 @@ const Gif = ({ src, isActive, isDimmed, onSelect }: GifProps) => {
 
 export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 	const [isEmojiOpen, setEmojiOpen] = useState(false);
-	const customRef = useRef<HTMLInputElement>(null);
+	const [isModalOpen, setModalOpen] = useState(false);
+	const [draft, setDraft] = useState('');
+	const modalInputRef = useRef<HTMLInputElement>(null);
 	const commentRef = useRef<HTMLTextAreaElement>(null);
 	const payBarRef = useRef<HTMLDivElement>(null);
 	const keyboardInset = useKeyboardInset();
@@ -97,20 +100,20 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 
 	const selectPreset = (value: number) => update({ preset: value });
 	// The field gets focus in the same tap, so iOS opens the keyboard.
-	const openCustom = () => {
-		update({ isCustom: true });
-		customRef.current?.focus({ preventScroll: true });
+	const openModal = () => {
+		setDraft(form.customAmount === null ? '' : String(form.customAmount));
+		setModalOpen(true);
+		modalInputRef.current?.focus({ preventScroll: true });
 	};
-	const closeCustom = () => {
-		customRef.current?.blur();
-		update({ isCustom: false });
+	const closeModal = () => {
+		modalInputRef.current?.blur();
+		setModalOpen(false);
 	};
-	const handleCustomChange = (event: ChangeEvent<HTMLInputElement>) => update({ customText: event.target.value.replace(/\D/g, '').slice(0, 3) });
-	const handleCustomFocus = () => revealAboveKeyboard(customRef.current, payBarRef.current);
-	const handleCustomSubmit = (event: FormEvent) => {
-		event.preventDefault();
-		customRef.current?.blur();
+	const confirmCustom = (value: number) => {
+		update({ isCustom: true, customAmount: value });
+		closeModal();
 	};
+	const backToPresets = () => update({ isCustom: false });
 
 	const toggleChip = (text: string) => {
 		const chips = form.chips.includes(text) ? form.chips.filter((chip) => chip !== text) : [...form.chips, text];
@@ -161,39 +164,19 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 				<section className="block">
 					<div className="block-head">
 						<h2 className="title-amount">Tip amount</h2>
-						<button type="button" key={form.isCustom ? 'select' : 'own'} className="link link--swap" onClick={form.isCustom ? closeCustom : openCustom}>
+						<button type="button" key={form.isCustom ? 'select' : 'own'} className="link link--swap" onClick={form.isCustom ? backToPresets : openModal}>
 							{form.isCustom ? 'Select' : 'Set my own'}
 						</button>
 					</div>
-					<div className={`amount${form.isCustom ? ' amount--custom' : ''}`} style={amountStyle} data-reveal>
+					<div className={`amount${form.isCustom ? ' amount--custom' : ''}`} style={amountStyle}>
 						<span className="amount-thumb" />
 						{PRESETS.map((value) => (
 							<Preset key={value} value={value} isActive={!form.isCustom && form.preset === value} isHidden={form.isCustom} onSelect={selectPreset} />
 						))}
-						<form className="amount-custom" onSubmit={handleCustomSubmit}>
-							<span className={`amount-custom-value${form.customText ? '' : ' amount-custom-value--empty'}`}>
-								€
-								<input
-									ref={customRef}
-									className="amount-custom-input"
-									inputMode="numeric"
-									enterKeyHint="done"
-									placeholder="0"
-									aria-label="Your amount"
-									value={form.customText}
-									onChange={handleCustomChange}
-									onFocus={handleCustomFocus}
-									tabIndex={form.isCustom ? 0 : -1}
-									style={{ width: `${Math.max(form.customText.length, 1) + 0.3}ch` }}
-								/>
-							</span>
-						</form>
+						<button type="button" className="amount-custom" onClick={openModal} tabIndex={form.isCustom ? 0 : -1} aria-label="Change your amount">
+							{form.customAmount !== null && formatEuro(form.customAmount)}
+						</button>
 					</div>
-					{form.isCustom && form.customText !== '' && amount === null && (
-						<p className="amount-hint">
-							From {formatEuro(CUSTOM_MIN)} to {formatEuro(CUSTOM_MAX)}
-						</p>
-					)}
 				</section>
 
 				<section className="block block--tight">
@@ -265,6 +248,7 @@ export const TipForm = ({ form, onChange, onBack, onPay }: Props) => {
 					</span>
 				</button>
 			</div>
+			<AmountModal isOpen={isModalOpen} draft={draft} inputRef={modalInputRef} onDraftChange={setDraft} onConfirm={confirmCustom} onClose={closeModal} />
 		</div>
 	);
 };

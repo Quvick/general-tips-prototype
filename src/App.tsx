@@ -14,7 +14,7 @@ const readScreen = (): Screen => {
 const getInitialForm = (): TipFormState => ({
 	preset: PRESETS[0],
 	isCustom: false,
-	customText: '',
+	customAmount: null,
 	commentMode: 'pick',
 	chips: [],
 	text: '',

@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/menuscreen.tsx","./src/thankyou.tsx","./src/tipform.tsx","./src/data.ts","./src/keyboard.ts","./src/main.tsx"],"version":"5.6.3"}
+{"root":["./src/amountmodal.tsx","./src/app.tsx","./src/menuscreen.tsx","./src/thankyou.tsx","./src/tipform.tsx","./src/data.ts","./src/keyboard.ts","./src/main.tsx"],"version":"5.6.3"}

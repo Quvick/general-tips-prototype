@@ -24,6 +24,26 @@ export const useKeyboardInset = () => {
 	return inset;
 };
 
+/** The visible part of the page in layout coordinates. It shrinks when the iOS keyboard opens. */
+export const useVisualViewportBox = () => {
+	const [box, setBox] = useState<{ top: number; height: number } | null>(null);
+
+	useEffect(() => {
+		const viewport = window.visualViewport;
+		if (!viewport) return;
+		const update = () => setBox({ top: viewport.offsetTop, height: viewport.height });
+		update();
+		viewport.addEventListener('resize', update);
+		viewport.addEventListener('scroll', update);
+		return () => {
+			viewport.removeEventListener('resize', update);
+			viewport.removeEventListener('scroll', update);
+		};
+	}, []);
+
+	return box;
+};
+
 /**
  * Scrolls the page so the element sits in the visible part above the keyboard
  * and above the bottom bar. iOS opens the keyboard with an animation, so the check runs three times.
