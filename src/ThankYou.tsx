@@ -8,7 +8,7 @@ type Props = {
 	onBackToMenu: () => void;
 };
 
-type Receipt = 'offer' | 'email' | 'sent';
+type Receipt = 'email' | 'sent';
 
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
@@ -26,12 +26,11 @@ const renderPiece = (piece: ConfettiPiece) => (
 );
 
 export const ThankYou = ({ amount, onBackToMenu }: Props) => {
-	const [receipt, setReceipt] = useState<Receipt>('offer');
+	const [receipt, setReceipt] = useState<Receipt>('email');
 	const [email, setEmail] = useState('');
 	const [paymentId] = useState(newPaymentId);
 	const [paidAt] = useState(() => new Date());
 
-	const openEmail = () => setReceipt('email');
 	const download = () => downloadReceipt({ restaurant: 'Hoxton Burgers', amount, date: paidAt, paymentId });
 	const handleEmail = (event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value);
 	const send = (event: FormEvent) => {
@@ -66,15 +65,10 @@ export const ThankYou = ({ amount, onBackToMenu }: Props) => {
 					Your tip of {formatEuro(amount)} was sent to the team
 				</p>
 
-				<div className={receipt === 'offer' ? 'thanks-receipt thanks-receipt--row sx-rise' : 'thanks-receipt sx-rise'} style={rise(2)}>
+				<div className="thanks-receipt sx-rise" style={rise(2)}>
 					<button type="button" className="std-btn std-btn--full" onClick={download}>
 						<span className="std-btn-inner std-btn-inner--sm">Download receipt</span>
 					</button>
-					{receipt === 'offer' && (
-						<button type="button" className="std-btn std-btn--full" onClick={openEmail}>
-							<span className="std-btn-inner std-btn-inner--sm">Send to my email</span>
-						</button>
-					)}
 					{receipt === 'email' && (
 						<form className="email-field" onSubmit={send}>
 							<input
@@ -85,7 +79,6 @@ export const ThankYou = ({ amount, onBackToMenu }: Props) => {
 								placeholder="Enter your email"
 								value={email}
 								onChange={handleEmail}
-								autoFocus
 							/>
 							<button type="submit" className="email-send" disabled={!isEmail(email)}>
 								Send

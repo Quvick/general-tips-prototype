@@ -918,16 +918,6 @@ p {
 	gap: 8px;
 }
 
-/* Both receipt buttons share one row until the email field opens. */
-.thanks-receipt--row {
-	flex-direction: row;
-}
-
-.thanks-receipt--row .std-btn {
-	flex: 1;
-	min-width: 0;
-}
-
 .thanks-sub {
 	font-size: 16px;
 	font-weight: 500;
